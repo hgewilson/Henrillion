@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Henrillion</title>
+<style>
+  :root{
+    --bg1:#fff4e6; --bg2:#fde4ea; --bg3:#e6eefc;
+    --card:#ffffff; --ink:#2a2335; --muted:#7d7589; --line:#eee5dc;
+    --t0:#b9b2c2; --t10:#8e99a8; --t30:#3b82f6; --t60:#e5484d; --t85:#8a54d6; --t100:#e8a100;
+  }
+  *{box-sizing:border-box}
+  html{min-height:100%}
+  body{
+    margin:0;color:var(--ink);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:28px 18px 40px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;text-align:center;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(59,130,246,.18), transparent 38%),
+      radial-gradient(circle at 92% 18%, rgba(229,72,77,.16), transparent 36%),
+      radial-gradient(circle at 80% 95%, rgba(138,84,214,.16), transparent 40%),
+      radial-gradient(circle at 8% 92%, rgba(232,161,0,.18), transparent 38%),
+      linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    background-attachment:fixed;
+  }
+  main{width:100%;max-width:540px}
+  .card{
+    position:relative;background:var(--card);border-radius:24px;padding:34px 26px 30px;margin-top:8px;
+    box-shadow:0 2px 0 rgba(255,255,255,.8) inset, 0 18px 48px rgba(60,40,90,.14);
+    border:1px solid rgba(255,255,255,.7);overflow:hidden;
+  }
+  .card::before{ /* rainbow tier stripe along the top */
+    content:"";position:absolute;left:0;right:0;top:0;height:6px;
+    background:linear-gradient(90deg,var(--t10),var(--t30),var(--t60),var(--t85),var(--t100));
+  }
+  .logo{
+    width:64px;height:64px;border-radius:50%;margin:4px auto 14px;display:flex;align-items:center;justify-content:center;
+    font:800 1.9rem Georgia,serif;color:#fff;
+    background:conic-gradient(from 210deg,var(--t30),var(--t85),var(--t60),var(--t100),var(--t30));
+    box-shadow:0 8px 20px rgba(138,84,214,.3);
+  }
+  .logo span{width:52px;height:52px;border-radius:50%;background:#2a2335;display:flex;align-items:center;justify-content:center}
+  h1{font:800 2.3rem Georgia,"Times New Roman",serif;margin:0 0 4px;letter-spacing:-.5px}
+  h1.grad{background:linear-gradient(90deg,var(--t30),var(--t85),var(--t60));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font:700 1.45rem Georgia,"Times New Roman",serif;margin:8px 0 20px}
+  p{margin:0 0 14px}
+  .muted{color:var(--muted)}
+  .tagline{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  .divider{display:flex;align-items:center;gap:10px;justify-content:center;margin:16px 0;color:var(--line)}
+  .divider::before,.divider::after{content:"";height:1px;width:56px;background:var(--line)}
+  .divider i{width:7px;height:7px;border-radius:50%;background:var(--t100);display:block}
+
+  button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 26px;background:#2a2335;color:#fff;font-weight:700;letter-spacing:.02em;
+    box-shadow:0 6px 14px rgba(42,35,53,.22);transition:transform .12s,box-shadow .12s,filter .12s}
+  button:hover{transform:translateY(-1px);box-shadow:0 9px 18px rgba(42,35,53,.26)}
+  button:active{transform:translateY(0)}
+  button.ghost{background:transparent;color:#2a2335;border:2px solid #2a2335;box-shadow:none}
+  button.small{padding:5px 14px;border-radius:9px;font-size:.9rem;box-shadow:none}
+  button.small.ghost{border-width:1px}
+
+  input[type=text]{font:inherit;font-size:1.1rem;text-align:center;width:100%;padding:15px;border-radius:14px;border:2px solid var(--line);background:#fffdfb;color:var(--ink);margin-bottom:14px;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus{outline:none;border-color:var(--t85);box-shadow:0 0 0 4px rgba(138,84,214,.15)}
+
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.85rem}
+  .pill{padding:4px 12px;border-radius:99px;background:#f4eee7;font-weight:700;color:#5b5368}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:6px}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--t30),var(--t85));border-radius:99px;transition:width .4s}
+
+  .ladder{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:0 0 22px;font-size:.8rem}
+  .chip{padding:4px 12px;border-radius:99px;color:#fff;font-weight:700;white-space:nowrap}
+  .c0{background:var(--t0)}.c10{background:var(--t10)}.c30{background:var(--t30)}.c60{background:var(--t60)}.c85{background:var(--t85)}.c100{background:linear-gradient(90deg,#f0b400,#e8890b)}
+
+  .timer{margin:6px 0 12px}
+  .timerlabel{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+  .timer .bar>div{background:var(--t30);transition:width .2s linear}
+  .timer.low .bar>div{background:var(--t60)}
+  .timer.low .timerlabel{color:var(--t60);font-weight:700}
+  .msg{min-height:1.5em;margin:14px 0 8px;font-size:.92rem;color:var(--muted)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:center}
+
+  .reveal{padding:10px 0 6px;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .pts{font:800 4rem Georgia,serif;line-height:1}
+  .lbl{display:inline-block;margin:12px 0 8px;font-size:1.05rem;padding:6px 18px}
+  .guess{font-size:1.1rem}
+  .big{font:800 4rem Georgia,serif;margin:2px 0;background:linear-gradient(90deg,var(--t30),var(--t85),var(--t60));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .verdict{font-weight:700;margin-bottom:6px}
+
+  details{border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden;background:#fffdfb}
+  summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+  summary::-webkit-details-marker{display:none}
+  summary .score{font-size:.85rem;color:var(--muted);font-weight:600}
+  details[open] summary{border-bottom:1px solid var(--line)}
+  .detail{padding:2px 16px 18px}
+  .tier{margin-top:14px}
+  .tier h4{margin:0 0 8px;font-size:.85rem;display:flex;justify-content:center}
+  .answers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .ans{padding:5px 11px;border-radius:9px;background:#f4eee7;font-size:.9rem}
+  .ans.hit{outline:3px solid var(--t85);background:#f3ecfd;font-weight:700}
+  .ans.miss{background:#fbe6e7;color:#a3363a;text-decoration:line-through}
+
+  .journey{width:100%;height:auto;display:block;margin:8px auto 2px;overflow:hidden;border-radius:14px;background:#f7f9ff}
+  .jland{fill:#e9e2f3;stroke:#d8cdea;stroke-width:1;stroke-linejoin:round}
+  .jsea{fill:#f7f9ff;stroke:#d8cdea;stroke-width:1}
+  .jbase{fill:none;stroke:#d6cde4;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+  .jprog{fill:none;stroke-width:5;stroke-linecap:round}
+  .jstop{fill:#fff;stroke:#cbc1da;stroke-width:3;transition:fill .25s,stroke .25s}
+  .jstop.reached{fill:var(--t85);stroke:#fff}
+  .jstop.goal.reached{fill:var(--t100)}
+  .jlabel{font:700 13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#9a91a6;text-anchor:middle;transition:fill .25s}
+  .jlabel.reached{fill:#2a2335}
+  .jplane{fill:#2a2335;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
+  .jcap{font-size:.92rem;font-weight:700;margin:2px 0 4px;min-height:1.4em}
+  .jtitle{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+
+  .confetti{position:absolute;left:50%;top:150px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fly 1.4s ease-out forwards}
+  @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <div id="app"></div>
+</main>
+
+<script>
+/* =====================================================================
+   EDIT ME
+   Each answer is written as  "Display name|alias 1|alias 2"
+   Aliases are other spellings or abbreviations that should count straight away.
+   Close typos are handled with a "Did you mean...?" prompt.
+   ===================================================================== */
+const TITLE = "Henrillion";
+const INTRO = "Seven questions about me. Each has lots of right answers, but the more niche your answer, the more points you get. Only one answer per question is worth the full 100. You get 60 seconds per question and can keep guessing until you hit a correct answer, but your first correct answer is the one that counts. Every point flies you further from Cambridge, and 600 points gets you all the way to Japan. Good luck!";
+const TIME_LIMIT = 60; // seconds per question
+
+// Names for each point level (change these to whatever you like)
+const TIERS = [
+  { pts: 10,  label: "Too easy",          color: "c10"  },
+  { pts: 30,  label: "Schooler",          color: "c30"  },
+  { pts: 60,  label: "Rare",              color: "c60"  },
+  { pts: 85,  label: "Deep cut",          color: "c85"  },
+  { pts: 100, label: "One in Henrillion", color: "c100" },
+];
+const MISS = { pts: 0, label: "Not on my list", color: "c0" };
+
+// The journey: every 100 points moves you on one stop. 600 points lands you in Japan.
+// Each stop is placed on the map by its real longitude/latitude.
+// "label" says whether the name sits above or below the dot.
+const STEP = 100;
+const JOURNEY = [
+  { name: "Cambridge", lon: 0.12,   lat: 52.2, label: "above" },
+  { name: "Munich",    lon: 11.58,  lat: 48.14, label: "below" },
+  { name: "Istanbul",  lon: 28.98,  lat: 41.01, label: "above" },
+  { name: "Dubai",     lon: 55.3,   lat: 25.2,  label: "below" },
+  { name: "Delhi",     lon: 77.2,   lat: 28.6,  label: "above" },
+  { name: "Hong Kong", lon: 114.17, lat: 22.3,  label: "below" },
+  { name: "Japan",     lon: 139.7,  lat: 35.7,  label: "above" },
+];
+
+const ALL_QUESTIONS = [
+  {
+    text: "Name a city I've been to.",
+    answers: {
+      10:  ["Cambridge","London","Newcastle|Newcastle upon Tyne"],
+      30:  ["Taipei","Prague","Amsterdam","Paris","Berlin","Singapore","Sydney","Oxford","Sheffield"],
+      60:  ["Sapporo","Tokyo","Bled","Budapest","Milan|Milano","Austin","Edinburgh","Vienna|Wien","Nice","San Sebastian|San Sebastián|Donostia","Nottingham"],
+      85:  ["Strasbourg","San Antonio","Bangkok","Monaco","Cagliari","Bordeaux|Bordeux","Portsmouth","Belfast","Miami"],
+      100: ["Doha"],
+    },
+  },
+  {
+    text: "Name a subject I studied at The Leys.",
+    answers: {
+      10:  ["Maths|Math|Mathematics","English|Eng|English Literature|English Language|Eng Lit|Eng Lang"],
+      30:  ["Biology|Bio","Chemistry|Chem","Physics|Phys","History|Hist"],
+      60:  ["Geography|Geog|Geo","Computer Science|Comp Sci|CompSci|Computing|CS|IT|ICT","French"],
+      85:  ["Drama","Music","Spanish","PE|P.E.|Physical Education|Sport","DT|D&T|Design and Technology|Design Technology|Design Tech"],
+      100: ["Classical Civilisation|Classical Civilization|Classics|Classical Civ|Class Civ|CC"],
+    },
+  },
+  {
+    text: "Name an artist I listen to.",
+    answers: {
+      10:  ["Belle and Sebastian|Belle & Sebastian|B&S|B and S","The Smiths|Smiths","The Stone Roses|Stone Roses"],
+      30:  ["Oasis","Sam Fender","Coldplay"],
+      60:  ["The Strokes|Strokes","The Clientele|Clientele","Camera Obscura","Pulp","The Bluetones|Bluetones","Magdalena Bay","Fontaines D.C.|Fontaines DC|Fontaines","The Pains of Being Pure at Heart|Pains of Being Pure at Heart|Pains|POBPAH|TPOBPAH","Voxtrot"],
+      85:  ["The Jam|Jam","Bob Marley|Bob Marley and the Wailers","The Style Council|Style Council","Nurnberg|Nürnberg","Orchestral Manoeuvres in the Dark|Orchestral Manouvres in the Dark|OMD","New Order","The Sundays|Sundays"],
+      100: ["The Specials|Specials"],
+    },
+  },
+  {
+    text: "Name a food I'd happily eat every week.",
+    answers: {
+      10:  ["Biscuits|Biscuit","Pizza","Fried Chicken|KFC"],
+      30:  ["Katsu Curry|Katsu","Lasagne|Lasagna","Roast Dinner|Roast|Sunday Roast"],
+      60:  ["Sushi","Fish and Chips|Fish & Chips|Fish n Chips","Hot Dogs|Hot Dog"],
+      85:  ["Tacos|Taco","Sausage and Mash|Bangers and Mash|Sausage & Mash","Beef Noodles|Beef Noodle Soup","Lamb Tagine|Tagine"],
+      100: ["Paella"],
+    },
+  },
+  {
+    text: "Name a sport I've played.",
+    answers: {
+      10:  ["Football|Soccer","Cricket"],
+      30:  ["Rugby","Hockey","Tennis"],
+      60:  ["Canoeing|Canoe","Table Tennis|Ping Pong","Squash","Badminton|Badders"],
+      85:  ["Padel","Indoor Hockey","Futsal","Sailing","Rowing","Windsurfing|Windsurf"],
+      100: ["Kayak Polo|Canoe Polo"],
+    },
+  },
+  {
+    text: "Name a video game I've played (no mobile games).",
+    answers: {
+      10:  ["FIFA|EA FC|EA Sports FC","Football Manager|FM"],
+      30:  ["Fortnite","Fall Guys"],
+      60:  ["Subnautica","Gran Turismo|GT"],
+      85:  ["Madden|Madden NFL","Gang Beasts","Rainbow Six Siege|Rainbow Six|R6|R6S|Siege"],
+      100: ["Trackmania|Track Mania"],
+    },
+  },
+  {
+    text: "Name something I am, or have been, scared of.",
+    answers: {
+      10:  ["The Dark|Dark|Darkness","Failure|Failing","Embarrassment"],
+      30:  ["Snakes|Snake","Spiders|Spider","Death|Dying"],
+      60:  ["People|Crowds","Needles|Needle|Injections"],
+      85:  ["Clowns|Clown"],
+      100: ["Doors|Door"],
+    },
+  },
+];
+// The order the questions are asked in. Numbers refer to the position in the list above:
+// 1 city, 2 school subject, 3 artist, 4 food, 5 sport, 6 video game, 7 fear
+const QUESTION_ORDER = [2, 5, 4, 1, 6, 7, 3];
+const QUESTIONS = QUESTION_ORDER.map(n => ALL_QUESTIONS[n-1]);
+/* ===================== END OF EDITABLE SECTION ===================== */
+
+/* ---------- matching ---------- */
+function norm(s){
+  return s.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")   // strip accents
+    .replace(/&/g," and ")
+    .replace(/[^a-z0-9 ]/g,"")
+    .replace(/\b(the|a|an)\b/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const cur=[i];
+    for(let j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    prev=cur;
+  }
+  return prev[n];
+}
+function tolerance(len){ return len<=4?0 : len<=8?1 : 2; }
+
+function entriesFor(q){
+  const out=[];
+  for(const pts of Object.keys(q.answers)){
+    for(const raw of q.answers[pts]){
+      const names=raw.split("|");
+      out.push({ pts:+pts, display:names[0], keys:names.map(norm).filter(Boolean) });
+    }
+  }
+  return out;
+}
+function judge(q,input){
+  const g=norm(input);
+  if(!g) return null;
+  const entries=entriesFor(q);
+  // Exact match on a name or alias
+  for(const e of entries) if(e.keys.includes(g)) return {entry:e,exact:true};
+  // Close but not exact (probably a typo): suggest it, don't accept it automatically
+  let best=null,bd=99;
+  for(const e of entries) for(const k of e.keys){
+    const d=lev(g,k);
+    if(d<=tolerance(k.length) && d<bd){ best=e; bd=d; }
+  }
+  return best?{entry:best,exact:false}:null;
+}
+const tierOf = pts => TIERS.find(t=>t.pts===pts) || MISS;
+
+/* ---------- state + rendering ---------- */
+const app=document.getElementById("app");
+let idx=0, results=[];
+let timerId=null;
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+
+function el(tag,attrs={},...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") e.className=v;
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()) e.append(kid instanceof Node?kid:document.createTextNode(kid));
+  return e;
+}
+function show(...nodes){ app.replaceChildren(...nodes); window.scrollTo(0,0); }
+
+function ladder(){
+  return el("div",{class:"ladder"},
+    TIERS.map(t=>el("span",{class:"chip "+t.color},`${t.pts} · ${t.label}`)));
+}
+function divider(){ return el("div",{class:"divider"},el("i")); }
+function logo(){ return el("div",{class:"logo"},el("span",{},"H")); }
+
+function confetti(card,colors){
+  for(let i=0;i<34;i++){
+    const c=el("span",{class:"confetti"});
+    const ang=Math.random()*Math.PI*2, dist=90+Math.random()*150;
+    c.style.background=colors[i%colors.length];
+    c.style.setProperty("--dx",Math.cos(ang)*dist+"px");
+    c.style.setProperty("--dy",(Math.sin(ang)*dist-30)+"px");
+    c.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+    card.append(c);
+  }
+}
+
+/* ---------- journey map ---------- */
+// Simple world outline (rough longitude/latitude, no need to edit) projected onto the 520x192 map.
+const MAP={w:520,h:192,lon0:-12,lat0:62,k:3.312};
+const proj=(lon,lat)=>({x:(lon-MAP.lon0)*MAP.k,y:(MAP.lat0-lat)*MAP.k});
+const LAND=[
+  // Europe + Asia (with Arabia, India, SE Asia, Korea, Greece, Italy, Iberia)
+  [[-9.5,37],[-9.3,39],[-9,43],[-8,43.7],[-2,43.5],[-1.2,46],[-4.7,48.4],[-1.5,48.7],[-1.5,49.7],[1.5,50.2],[3,51.2],[5,53.3],[8.5,53.8],[8.2,56],[10.5,57.5],[10.3,54.8],[14,54],[19,54.5],[21,56.5],[24,57.2],[24,59.3],[30,60],[30,67],[145,67],[145,52],[141,52.5],[140.5,49],[138,46],[135,43.5],[131.5,42.5],[129.5,41],[129,38],[129.4,35.2],[126.5,34.6],[126.4,37.2],[124.8,38],[124.4,40],[121.5,40.5],[121,39],[122.4,37.2],[119.2,37.2],[119.5,35],[121.8,32],[121.5,30.5],[122,29],[120.5,26],[118,24],[114.2,22.3],[110.5,21.2],[108,21.5],[105.9,19.5],[108.6,16],[109.2,12],[107,10.3],[105,8.8],[104.6,10.4],[102.5,12.2],[100.8,13.4],[99.8,10.6],[100.3,8.5],[101.2,6.5],[103.4,4],[103.5,1],[100,1],[98.3,8],[98.5,12],[97.7,16.5],[94.5,16.2],[94,19.2],[92.2,21.2],[91,22.8],[89,22],[87,21.5],[85,19.5],[82.2,16.6],[80.3,13.2],[80,10.2],[77.5,8],[76,10.8],[74.6,15],[73,19],[72.8,21],[70,21],[69,22.5],[68.5,23.7],[66.7,25.4],[61.7,25.1],[57.3,25.8],[56.4,27.2],[54.5,26.6],[52,27.6],[50.3,29.7],[48.4,30.2],[47.8,29.4],[48.8,27.8],[50.2,26.2],[51.4,24.6],[52.5,24.2],[54.5,24.2],[56.3,26.1],[56.5,24.5],[59.7,22.6],[58.5,20.4],[55.5,17.5],[52,16],[49,14.5],[45,12.8],[43.3,12.7],[42.8,15],[41.5,18],[39.2,21.5],[38.5,24],[36.8,27],[35,28.2],[34.6,29.5],[34.3,31.3],[35.2,33],[35.9,35.6],[36.1,36.5],[34.5,36.7],[32.5,36.1],[30.5,36.6],[28,36.7],[27.3,37.5],[26.5,39],[26.3,40.4],[24.5,40.5],[22.8,40.2],[23.8,38.3],[22.8,36.5],[21.3,37],[21,39],[19.5,41],[19,42.2],[15.2,44.2],[13.7,45.5],[12.3,44.8],[12.5,43.5],[14,42],[16,41.5],[18.5,40.2],[16.5,39],[16,38],[15.7,40],[14,40.8],[12,41.8],[10.5,43],[9,44.3],[7.5,43.8],[4.5,43.4],[3,42.5],[3.2,41.8],[0.8,41],[-0.3,39.5],[-0.8,37.6],[-2,36.8],[-4.5,36.5],[-5.5,36],[-6.4,37],[-8.8,37]],
+  // Scandinavia + Finland
+  [[5.5,58.8],[7,58],[9,58.7],[11,59.2],[11.8,58],[12.8,56],[14.3,55.6],[16.5,56.3],[17,57.5],[18.8,59.2],[17.2,60.7],[17.3,62.5],[19.5,64],[21.5,65.2],[22.5,65.8],[24.5,65.2],[21.3,63],[21.4,61.3],[23,60],[26,60.4],[30,60.3],[30,67],[5,67],[5,62],[5.5,60]],
+  // Africa
+  [[-12,36],[-6,35.8],[-2,35.2],[1,36.5],[5,36.8],[9.8,37.3],[11,37],[10.2,34.3],[11,33.2],[15,32.3],[15.5,31.2],[19,30.3],[20,32],[22,32.8],[25,31.8],[29,30.9],[32,31.2],[33.5,31.2],[34.2,31.3],[34,29.5],[32.5,29.9],[33.5,27.3],[35.5,24],[37,21],[38.5,18],[40,15.5],[43,12.5],[43.3,11.5],[51,11.8],[51,4],[-12,4]],
+  // Great Britain, Ireland
+  [[-5.5,50],[1.5,51],[1.7,52.8],[0,53.5],[-0.5,54.5],[-1.5,55.7],[-2,57.5],[-3.5,58.6],[-5,58.5],[-6,56.5],[-4.8,55],[-3,54.5],[-3.2,53.4],[-4.5,53.2],[-4.2,52],[-5.2,51.7],[-3.2,51.4],[-4.5,50.3]],
+  [[-10,52],[-6,52.2],[-6,54.5],[-8,55.3],[-10,54]],
+  // Japan (Honshu, Kyushu, Shikoku, Hokkaido), Taiwan, Luzon, Sri Lanka, Sardinia, Sicily
+  [[130.9,33.9],[132,34.4],[133.5,35.5],[135.5,35.7],[136.8,37.3],[138.5,37.5],[139.8,39.8],[140,41.3],[141.5,41.4],[141.8,39.5],[141,38],[140.8,36],[140,35.2],[139.8,35],[138.8,34.6],[137,34.6],[135.8,33.5],[134.7,34.5],[132.5,33.9]],
+  [[129.7,33],[130.9,33.9],[131.9,33.4],[131.3,31.4],[130.3,31.3],[129.8,32.7]],
+  [[132.5,33.2],[134.6,34.2],[134.4,33.5],[133.2,32.8]],
+  [[140,41.5],[141.3,41.7],[143.3,42],[145.5,43.3],[144.5,44],[142,45.4],[141.7,44.4],[141.4,43],[140.3,42.4]],
+  [[120.1,22.9],[121,25.2],[122,25],[121.5,22.5]],
+  [[120,18],[122.2,18.5],[122.3,16.5],[121.7,14.5],[120.5,14],[119.8,16]],
+  [[79.8,9.8],[81.7,7.5],[80.5,6],[79.8,7.5]],
+  [[8.2,41],[9.7,41],[9.6,39],[8.5,39]],
+  [[12.5,38],[15.6,38.2],[15,36.7]],
+];
+// Inland seas, drawn in white on top of the land
+const SEAS=[
+  [[28,41.2],[31,41.1],[35,42],[38.5,41],[41.5,41.5],[41.5,43.5],[37.5,45],[36.5,45.4],[33.5,44.5],[32.5,46],[30.8,46.6],[29.7,45.2],[28.7,43.5],[28,42]],
+  [[47.5,45],[50,46],[53,45.5],[53.5,42],[53,40],[54,37],[50.5,37],[49,38.5],[49,40],[50,40.5],[50.8,43],[48.5,43.5],[47.5,44.5]],
+];
+const polyPath=pts=>"M"+pts.map(([lo,la])=>{const p=proj(lo,la);return p.x.toFixed(1)+","+p.y.toFixed(1);}).join("L")+"Z";
+
+const SVGNS="http://www.w3.org/2000/svg";
+function svg(tag,attrs={}){
+  const e=document.createElementNS(SVGNS,tag);
+  for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
+  return e;
+}
+let mapUid=0;
+const GOAL=(JOURNEY.length-1)*STEP;
+
+function journeyStatus(total){
+  if(total>=GOAL) return "🎉 Touchdown in Japan!";
+  const r=Math.floor(total/STEP), next=JOURNEY[r+1];
+  const where = r===0 ? "Still in Cambridge" : `Just past ${JOURNEY[r].name}`;
+  return `${where} · ${(r+1)*STEP-total} pts to ${next.name}`;
+}
+
+// Draws the map with the plane at `from` points, then flies it to `to` points when start() is called.
+function journeyMap(from,to){
+  const P=JOURNEY.map(p=>({...p,...proj(p.lon,p.lat)})), n=P.length, uid=++mapUid;
+  const s=svg("svg",{viewBox:`0 0 ${MAP.w} ${MAP.h}`,class:"journey",role:"img","aria-label":"Journey map from Cambridge to Japan"});
+  const defs=svg("defs"), grad=svg("linearGradient",{id:"jg"+uid,x1:"0",y1:"0",x2:"1",y2:"0"});
+  [["0","#3b82f6"],["0.55","#8a54d6"],["1","#e5484d"]].forEach(([o,c])=>grad.append(svg("stop",{offset:o,"stop-color":c})));
+  defs.append(grad); s.append(defs);
+  LAND.forEach(poly=>s.append(svg("path",{d:polyPath(poly),class:"jland"})));
+  SEAS.forEach(poly=>s.append(svg("path",{d:polyPath(poly),class:"jsea"})));
+
+  // smooth curve through all stops (Catmull-Rom converted to Bezier)
+  let d=`M${P[0].x},${P[0].y}`;
+  for(let i=0;i<n-1;i++){
+    const p0=P[Math.max(i-1,0)],p1=P[i],p2=P[i+1],p3=P[Math.min(i+2,n-1)];
+    d+=` C${p1.x+(p2.x-p0.x)/6},${p1.y+(p2.y-p0.y)/6} ${p2.x-(p3.x-p1.x)/6},${p2.y-(p3.y-p1.y)/6} ${p2.x},${p2.y}`;
+  }
+  const base=svg("path",{d,class:"jbase"});
+  const prog=svg("path",{d,class:"jprog",stroke:`url(#jg${uid})`});
+  s.append(base,prog);
+
+  const dots=[], labels=[];
+  P.forEach((p,i)=>{
+    const dot=svg("circle",{cx:p.x,cy:p.y,r:i===n-1?9:7,class:"jstop"+(i===n-1?" goal":"")});
+    const lab=svg("text",{x:Math.min(Math.max(p.x,30),MAP.w-26),y:p.y+(p.label==="above"?-16:26),class:"jlabel"});
+    lab.textContent=p.name;
+    s.append(dot,lab); dots.push(dot); labels.push(lab);
+  });
+  const plane=svg("g");
+  plane.append(svg("path",{d:"M-10,-7 L11,0 L-10,7 L-5,0 Z",class:"jplane"}));
+  s.append(plane);
+
+  let L=0, wp=[];
+  const lengthAt=pts=>{
+    const f=Math.min(Math.max(pts,0),GOAL)/STEP, i=Math.min(Math.floor(f),n-2);
+    return wp[i]+(wp[i+1]-wp[i])*(f-i);
+  };
+  const update=len=>{
+    prog.style.strokeDasharray=L;
+    prog.style.strokeDashoffset=L-len;
+    const a=base.getPointAtLength(len);
+    const b=base.getPointAtLength(Math.min(len+2,L)), c=base.getPointAtLength(Math.max(len-2,0));
+    const ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI;
+    plane.setAttribute("transform",`translate(${a.x},${a.y}) rotate(${ang})`);
+    P.forEach((_,i)=>{
+      const on=len>=wp[i]-0.5;
+      dots[i].classList.toggle("reached",on);
+      labels[i].classList.toggle("reached",on);
+    });
+  };
+  const start=(onDone)=>{
+    L=base.getTotalLength();
+    wp=[0]; let from0=0;
+    for(let i=1;i<n;i++){                       // length along the curve at each stop
+      let best=from0,bd=1e9;
+      for(let l=from0;l<=L;l+=2){
+        const pt=base.getPointAtLength(l), dd=(pt.x-P[i].x)**2+(pt.y-P[i].y)**2;
+        if(dd<bd){bd=dd;best=l;}
+      }
+      wp.push(best); from0=best;
+    }
+    const a=lengthAt(from), b=lengthAt(to);
+    update(a);
+    if(b<=a){ onDone&&onDone(); return; }
+    const dur=Math.min(2600,900+(b-a)*6), t0=performance.now()+350;
+    const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const frame=now=>{
+      const t=Math.min(Math.max((now-t0)/dur,0),1);
+      update(a+(b-a)*ease(t));
+      if(t<1) requestAnimationFrame(frame); else onDone&&onDone();
+    };
+    requestAnimationFrame(frame);
+  };
+  return {node:s,start};
+}
+
+function intro(){
+  stopTimer(); idx=0; results=[];
+  show(el("div",{class:"card"},
+    logo(),
+    el("h1",{class:"grad"},TITLE),
+    el("div",{class:"tagline"},"How niche do you know me?"),
+    el("p",{class:"muted"},INTRO),
+    divider(),
+    ladder(),
+    el("button",{onclick:askQuestion},"Start")
+  ));
+}
+
+function header(){
+  return [
+    el("div",{class:"topbar"},
+      el("span",{class:"pill"},`Question ${idx+1} / ${QUESTIONS.length}`),
+      el("span",{class:"pill"},`Score ${results.reduce((s,r)=>s+r.pts,0)}`)),
+    el("div",{class:"bar"},el("div",{style:`width:${idx/QUESTIONS.length*100}%`}))
+  ];
+}
+
+function askQuestion(){
+  const q=QUESTIONS[idx];
+  const tried=[], wrong=[];
+  const input=el("input",{type:"text",placeholder:"Type your answer…",autocomplete:"off",autocapitalize:"words",spellcheck:"false"});
+  const btn=el("button",{},"Guess");
+  const giveUp=el("button",{class:"ghost"},"Give up");
+  const msg=el("p",{class:"msg"});
+  const wrongBox=el("div",{class:"answers"});
+  const timeFill=el("div",{style:"width:100%"});
+  const timeText=el("span",{},`${TIME_LIMIT}s`);
+
+  const finish=(entry,guess,how)=>{
+    stopTimer();
+    results.push({guess,entry,pts:entry?entry.pts:0,wrong,how});
+    revealResult();
+  };
+  const submit=()=>{
+    const val=input.value.trim();
+    if(!val) return;
+    input.value="";
+    const n=norm(val);
+    if(tried.includes(n)){ msg.textContent="You've already tried that one."; return; }
+    const res=judge(q,val);
+    if(res&&res.exact) return finish(res.entry,val,"guessed");
+    if(res){                                    // close match: ask first
+      const yes=el("button",{class:"small",onclick:()=>finish(res.entry,res.entry.display,"guessed")},"Yes");
+      const no=el("button",{class:"small ghost",onclick:()=>{ msg.textContent="No worries, try again!"; input.focus(); }},"No");
+      msg.replaceChildren(`Did you mean "${res.entry.display}"? `,yes," ",no);
+      return;
+    }
+    tried.push(n); wrong.push(val);
+    msg.textContent="Not on my list. Try again!";
+    wrongBox.append(el("span",{class:"ans miss"},val));
+  };
+  btn.addEventListener("click",submit);
+  giveUp.addEventListener("click",()=>finish(null,null,"gaveup"));
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+
+  const timer=el("div",{class:"timer"},
+    el("div",{class:"timerlabel"},el("span",{},"Time left"),timeText),
+    el("div",{class:"bar"},timeFill));
+
+  show(el("div",{class:"card"},
+    ...header(),
+    timer,
+    el("h2",{},q.text),
+    input,
+    el("div",{class:"row",style:"margin-top:0"},btn,giveUp),
+    msg,
+    wrongBox,
+    el("p",{class:"muted",style:"margin-top:18px;font-size:.82rem"},"Keep guessing until you hit one. More niche = more points. Only one answer is worth 100.")
+  ));
+  input.focus();
+
+  const deadline=Date.now()+TIME_LIMIT*1000;
+  timerId=setInterval(()=>{
+    const left=Math.max(0,deadline-Date.now());
+    timeFill.style.width=(left/(TIME_LIMIT*1000)*100)+"%";
+    timeText.textContent=Math.ceil(left/1000)+"s";
+    timer.classList.toggle("low",left<=10000);
+    if(left<=0) finish(null,null,"timeout");
+  },200);
+}
+
+function revealResult(){
+  const r=results[idx], t=tierOf(r.pts);
+  const isLast=idx===QUESTIONS.length-1;
+  const said=r.entry
+    ? `You said: ${r.entry.display}`
+    : (r.how==="timeout" ? "Time's up!" : "You gave up");
+  const prev=results.slice(0,idx).reduce((s,x)=>s+x.pts,0), now=prev+r.pts;
+  const jm=journeyMap(prev,now);
+  const cap=el("div",{class:"jcap"},journeyStatus(prev));
+  const card=el("div",{class:"card"},
+    ...header(),
+    el("p",{class:"muted"},QUESTIONS[idx].text),
+    divider(),
+    el("div",{class:"reveal"},
+      el("div",{class:"guess"},said),
+      el("div",{},el("span",{class:"chip lbl "+t.color},t.label)),
+      el("div",{class:"pts",style:`color:var(--t${r.pts||0})`},r.pts?`+${r.pts}`:"0")
+    ),
+    jm.node,
+    cap,
+    el("div",{class:"row",style:"margin-top:10px"},el("button",{onclick:()=>{ idx++; isLast?summary():askQuestion(); }},isLast?"See my results":"Next question"))
+  );
+  show(card);
+  jm.start(()=>{
+    cap.textContent=journeyStatus(now);
+    if(prev<GOAL && now>=GOAL) confetti(card,["#e5484d","#ffffff","#e8a100","#8a54d6","#3b82f6"]);
+  });
+  if(r.pts>=85) confetti(card, r.pts===100 ? ["#e8a100","#f5d060","#e5484d","#8a54d6","#3b82f6"] : ["#8a54d6","#b48ae8","#e8a100"]);
+}
+
+function verdict(pct){
+  if(pct>=75) return "Okay, you actually know me. Scary.";
+  if(pct>=50) return "Very respectable. Boyfriend-approved.";
+  if(pct>=30) return "Not bad, but you've got some research to do.";
+  return "Hmm. We need to talk more. 😅";
+}
+
+function summary(){
+  const total=results.reduce((s,r)=>s+r.pts,0);
+  const max=QUESTIONS.length*100;
+  const pct=total/max*100;
+  const items=QUESTIONS.map((q,i)=>{
+    const r=results[i], t=tierOf(r.pts);
+    const tiersEls=[...TIERS].reverse().map(tt=>{
+      const list=q.answers[tt.pts]||[];
+      if(!list.length) return null;
+      return el("div",{class:"tier"},
+        el("h4",{},el("span",{class:"chip "+tt.color},`${tt.pts} · ${tt.label}`)),
+        el("div",{class:"answers"},list.map(a=>{
+          const name=a.split("|")[0];
+          const hit=r.entry&&r.entry.display===name;
+          return el("span",{class:"ans"+(hit?" hit":"")},hit?`${name} ← you`:name);
+        })));
+    });
+    return el("details",{},
+      el("summary",{},
+        el("span",{},`${i+1}. ${q.text}`),
+        el("span",{class:"score"},`${r.pts} pts`)),
+      el("div",{class:"detail"},
+        el("p",{class:"muted",style:"margin-top:12px"},
+          r.entry ? `You said: "${r.guess}" · ` : (r.how==="timeout" ? "Ran out of time · " : "Gave up · "),
+          el("span",{class:"chip "+t.color},t.label),
+          r.wrong.length ? ` · ${r.wrong.length} wrong guess${r.wrong.length>1?"es":""}` : ""),
+        tiersEls));
+  });
+  const jm=journeyMap(0,total);
+  const cap=el("div",{class:"jcap"},journeyStatus(0));
+  const card=el("div",{class:"card"},
+    logo(),
+    el("div",{class:"tagline"},"Final score"),
+    el("div",{class:"big"},`${total}`),
+    el("p",{class:"muted"},`out of ${max}`),
+    el("p",{class:"verdict"},verdict(pct)),
+    el("div",{class:"jtitle"},"Your journey"),
+    jm.node,
+    cap,
+    divider(),
+    el("h2",{style:"font-size:1.15rem;margin-bottom:6px"},"All the answers"),
+    el("p",{class:"muted",style:"font-size:.85rem"},"Tap a question to see every answer, with yours highlighted."),
+    items,
+    el("div",{class:"row"},el("button",{class:"ghost",onclick:intro},"Play again"))
+  );
+  show(card);
+  jm.start(()=>{ cap.textContent=journeyStatus(total); });
+  app.querySelector("details")?.setAttribute("open","");
+  if(pct>=50) confetti(card,["#e8a100","#3b82f6","#e5484d","#8a54d6"]);
+}
+
+intro();
+</script>
+</body>
+</html>
