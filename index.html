@@ -113,6 +113,10 @@
   .jcap{font-size:.92rem;font-weight:700;margin:2px 0 4px;min-height:1.4em}
   .jtitle{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:14px}
 
+  .foot{margin:22px 0 0;font-size:.85rem;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .foot a{color:var(--t85);font-weight:700;text-decoration:none}
+  .foot a:hover{text-decoration:underline}
+
   .confetti{position:absolute;left:50%;top:150px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fly 1.4s ease-out forwards}
   @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
 </style>
@@ -129,9 +133,10 @@
    Aliases are other spellings or abbreviations that should count straight away.
    Close typos are handled with a "Did you mean...?" prompt.
    ===================================================================== */
-const TITLE = "Henrillion";
-const INTRO = "Seven questions about me. Each has lots of right answers, but the more niche your answer, the more points you get. Only one answer per question is worth the full 100. You get 60 seconds per question and can keep guessing until you hit a correct answer, but your first correct answer is the one that counts. Every point flies you further from Cambridge, and 600 points gets you all the way to Japan. Good luck!";
-const TIME_LIMIT = 60; // seconds per question
+let TITLE = "Henrillion";
+let IS_CUSTOM = false;   // true when the game was made on create.html and loaded from a link
+let INTRO = "Seven questions about me. Each has lots of right answers, but the more niche your answer, the more points you get. Only one answer per question is worth the full 100. You get 60 seconds per question and can keep guessing until you hit a correct answer, but your first correct answer is the one that counts. Every point flies you further from Cambridge, and 600 points gets you all the way to Japan. Good luck!";
+let TIME_LIMIT = 60; // seconds per question
 
 // Names for each point level (change these to whatever you like)
 const TIERS = [
@@ -146,8 +151,8 @@ const MISS = { pts: 0, label: "Not on my list", color: "c0" };
 // The journey: every 100 points moves you on one stop. 600 points lands you in Japan.
 // Each stop is placed on the map by its real longitude/latitude.
 // "label" says whether the name sits above or below the dot.
-const STEP = 100;
-const JOURNEY = [
+let STEP = 100;
+let JOURNEY = [
   { name: "Cambridge", lon: 0.12,   lat: 52.2, label: "above" },
   { name: "Munich",    lon: 11.58,  lat: 48.14, label: "below" },
   { name: "Istanbul",  lon: 28.98,  lat: 41.01, label: "above" },
@@ -232,7 +237,7 @@ const ALL_QUESTIONS = [
 // The order the questions are asked in. Numbers refer to the position in the list above:
 // 1 city, 2 school subject, 3 artist, 4 food, 5 sport, 6 video game, 7 fear
 const QUESTION_ORDER = [2, 5, 4, 1, 6, 7, 3];
-const QUESTIONS = QUESTION_ORDER.map(n => ALL_QUESTIONS[n-1]);
+let QUESTIONS = QUESTION_ORDER.map(n => ALL_QUESTIONS[n-1]);
 /* ===================== END OF EDITABLE SECTION ===================== */
 
 /* ---------- matching ---------- */
@@ -307,7 +312,12 @@ function ladder(){
     TIERS.map(t=>el("span",{class:"chip "+t.color},`${t.pts} · ${t.label}`)));
 }
 function divider(){ return el("div",{class:"divider"},el("i")); }
-function logo(){ return el("div",{class:"logo"},el("span",{},"H")); }
+function logo(){ return el("div",{class:"logo"},el("span",{},(TITLE.trim()[0]||"H").toUpperCase())); }
+function foot(){
+  return el("p",{class:"foot"},
+    el("a",{href:"create.html"},"✨ Make your own version"),
+    IS_CUSTOM ? el("a",{href:"index.html"},"Play Henrillion") : "");
+}
 
 function confetti(card,colors){
   for(let i=0;i<34;i++){
@@ -360,12 +370,13 @@ function svg(tag,attrs={}){
   return e;
 }
 let mapUid=0;
-const GOAL=(JOURNEY.length-1)*STEP;
+let GOAL=(JOURNEY.length-1)*STEP;
 
 function journeyStatus(total){
-  if(total>=GOAL) return "🎉 Touchdown in Japan!";
+  const first=JOURNEY[0].name, last=JOURNEY[JOURNEY.length-1].name;
+  if(total>=GOAL) return `🎉 Touchdown in ${last}!`;
   const r=Math.floor(total/STEP), next=JOURNEY[r+1];
-  const where = r===0 ? "Still in Cambridge" : `Just past ${JOURNEY[r].name}`;
+  const where = r===0 ? `Still in ${first}` : `Just past ${JOURNEY[r].name}`;
   return `${where} · ${(r+1)*STEP-total} pts to ${next.name}`;
 }
 
@@ -453,7 +464,8 @@ function intro(){
     el("p",{class:"muted"},INTRO),
     divider(),
     ladder(),
-    el("button",{onclick:askQuestion},"Start")
+    el("button",{onclick:askQuestion},"Start"),
+    foot()
   ));
 }
 
@@ -537,8 +549,8 @@ function revealResult(){
     ? `You said: ${r.entry.display}`
     : (r.how==="timeout" ? "Time's up!" : "You gave up");
   const prev=results.slice(0,idx).reduce((s,x)=>s+x.pts,0), now=prev+r.pts;
-  const jm=journeyMap(prev,now);
-  const cap=el("div",{class:"jcap"},journeyStatus(prev));
+  const jm=JOURNEY.length?journeyMap(prev,now):null;
+  const cap=jm?el("div",{class:"jcap"},journeyStatus(prev)):null;
   const card=el("div",{class:"card"},
     ...header(),
     el("p",{class:"muted"},QUESTIONS[idx].text),
@@ -548,12 +560,11 @@ function revealResult(){
       el("div",{},el("span",{class:"chip lbl "+t.color},t.label)),
       el("div",{class:"pts",style:`color:var(--t${r.pts||0})`},r.pts?`+${r.pts}`:"0")
     ),
-    jm.node,
-    cap,
+    jm?[jm.node,cap]:[],
     el("div",{class:"row",style:"margin-top:10px"},el("button",{onclick:()=>{ idx++; isLast?summary():askQuestion(); }},isLast?"See my results":"Next question"))
   );
   show(card);
-  jm.start(()=>{
+  if(jm) jm.start(()=>{
     cap.textContent=journeyStatus(now);
     if(prev<GOAL && now>=GOAL) confetti(card,["#e5484d","#ffffff","#e8a100","#8a54d6","#3b82f6"]);
   });
@@ -561,6 +572,12 @@ function revealResult(){
 }
 
 function verdict(pct){
+  if(IS_CUSTOM){                       // generic wording for games made on create.html
+    if(pct>=75) return "Okay, you actually know me. Scary.";
+    if(pct>=50) return "Very respectable. You clearly pay attention.";
+    if(pct>=25) return "Not bad, but you've got some research to do.";
+    return "Hmm. We need to talk more. 😅";
+  }
   if(pct>=75) return "Did you cheat? Jk well done";
   if(pct>=50) return "Very respectable. Boyfriend-approved.";
   if(pct>=25) return "Decent showing buddy";
@@ -595,30 +612,75 @@ function summary(){
           r.wrong.length ? ` · ${r.wrong.length} wrong guess${r.wrong.length>1?"es":""}` : ""),
         tiersEls));
   });
-  const jm=journeyMap(0,total);
-  const cap=el("div",{class:"jcap"},journeyStatus(0));
+  const jm=JOURNEY.length?journeyMap(0,total):null;
+  const cap=jm?el("div",{class:"jcap"},journeyStatus(0)):null;
   const card=el("div",{class:"card"},
     logo(),
     el("div",{class:"tagline"},"Final score"),
     el("div",{class:"big"},`${total}`),
     el("p",{class:"muted"},`out of ${max}`),
     el("p",{class:"verdict"},verdict(pct)),
-    el("div",{class:"jtitle"},"Your journey"),
-    jm.node,
-    cap,
+    jm?[el("div",{class:"jtitle"},"Your journey"),jm.node,cap]:[],
     divider(),
     el("h2",{style:"font-size:1.15rem;margin-bottom:6px"},"All the answers"),
     el("p",{class:"muted",style:"font-size:.85rem"},"Tap a question to see every answer, with yours highlighted."),
     items,
-    el("div",{class:"row"},el("button",{class:"ghost",onclick:intro},"Play again"))
+    el("div",{class:"row"},el("button",{class:"ghost",onclick:intro},"Play again")),
+    foot()
   );
   show(card);
-  jm.start(()=>{ cap.textContent=journeyStatus(total); });
+  if(jm) jm.start(()=>{ cap.textContent=journeyStatus(total); });
   app.querySelector("details")?.setAttribute("open","");
   if(pct>=50) confetti(card,["#e8a100","#3b82f6","#e5484d","#8a54d6"]);
 }
 
-intro();
+/* ---------- custom games (made on create.html, stored in the link after #g=) ---------- */
+const NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen"];
+function buildIntro(n){
+  const word=NUMW[n]||String(n);
+  let t=`${word[0].toUpperCase()+word.slice(1)} question${n===1?"":"s"} about me. Each has lots of right answers, but the more niche your answer, the more points you get. Only one answer per question is worth the full 100. You get ${TIME_LIMIT} seconds per question and can keep guessing until you hit a correct answer, but your first correct answer is the one that counts.`;
+  if(JOURNEY.length>1) t+=` Every point flies you further from ${JOURNEY[0].name}, and ${GOAL} points gets you all the way to ${JOURNEY[JOURNEY.length-1].name}.`;
+  return t+" Good luck!";
+}
+function applyConfig(c){
+  if(!c||!Array.isArray(c.qs)||!c.qs.length) throw new Error("bad config");
+  IS_CUSTOM=true;
+  TITLE=String(c.name||"Our game").slice(0,40);
+  TIME_LIMIT=Math.min(Math.max(parseInt(c.time)||60,15),300);
+  TIERS[TIERS.length-1].label="One in "+TITLE;
+  QUESTIONS=c.qs.map(q=>({text:String(q.t),answers:q.a||{}}));
+  const n=QUESTIONS.length;
+  STEP=Math.max(10,Math.round(n*100/7/5)*5);
+  if(c.journey==="none") JOURNEY=[];
+  else if(c.journey==="rev") JOURNEY=JOURNEY.slice().reverse();
+  GOAL=Math.max(JOURNEY.length-1,0)*STEP;
+  INTRO=buildIntro(n);
+}
+const unb64=s=>{ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; const b=atob(s); return Uint8Array.from(b,ch=>ch.charCodeAt(0)); };
+async function decodeConfig(p){
+  let bytes=unb64(p.slice(1));
+  if(p[0]==="z"){
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function boot(){
+  const m=location.hash.match(/g=([^&]+)/);
+  if(m){
+    try{ applyConfig(await decodeConfig(m[1])); }
+    catch(e){
+      show(el("div",{class:"card"},logo(),el("h1",{},"Hmm…"),
+        el("p",{class:"muted"},"This game link looks broken. Ask whoever sent it to share it again."),
+        foot()));
+      return;
+    }
+  }
+  document.title=TITLE;
+  intro();
+}
+window.addEventListener("hashchange",()=>location.reload());
+boot();
 </script>
 </body>
 </html>

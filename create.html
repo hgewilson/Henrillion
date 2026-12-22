@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your own Krillion</title>
+<style>
+  :root{
+    --bg1:#fff4e6; --bg2:#fde4ea; --bg3:#e6eefc;
+    --card:#ffffff; --ink:#2a2335; --muted:#7d7589; --line:#eee5dc;
+    --t10:#8e99a8; --t30:#3b82f6; --t60:#e5484d; --t85:#8a54d6; --t100:#e8a100;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;color:var(--ink);min-height:100vh;display:flex;justify-content:center;padding:28px 18px 60px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(59,130,246,.18), transparent 38%),
+      radial-gradient(circle at 92% 18%, rgba(229,72,77,.16), transparent 36%),
+      radial-gradient(circle at 80% 95%, rgba(138,84,214,.16), transparent 40%),
+      radial-gradient(circle at 8% 92%, rgba(232,161,0,.18), transparent 38%),
+      linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    background-attachment:fixed;
+  }
+  main{width:100%;max-width:680px}
+  .card{position:relative;background:var(--card);border-radius:24px;padding:30px 26px 26px;margin-bottom:18px;
+    box-shadow:0 18px 48px rgba(60,40,90,.14);border:1px solid rgba(255,255,255,.7);overflow:hidden}
+  .card.top{text-align:center}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
+    background:linear-gradient(90deg,var(--t10),var(--t30),var(--t60),var(--t85),var(--t100))}
+  .logo{width:64px;height:64px;border-radius:50%;margin:4px auto 14px;display:flex;align-items:center;justify-content:center;
+    background:conic-gradient(from 210deg,var(--t30),var(--t85),var(--t60),var(--t100),var(--t30));box-shadow:0 8px 20px rgba(138,84,214,.3)}
+  .logo span{width:52px;height:52px;border-radius:50%;background:#2a2335;color:#fff;display:flex;align-items:center;justify-content:center;font:800 1.7rem Georgia,serif}
+  h1{font:800 2.1rem Georgia,"Times New Roman",serif;margin:0 0 6px;
+     background:linear-gradient(90deg,var(--t30),var(--t85),var(--t60));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font:700 1.25rem Georgia,"Times New Roman",serif;margin:0 0 14px}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .small{font-size:.85rem}
+  a{color:var(--t85);font-weight:700;text-decoration:none}
+  a:hover{text-decoration:underline}
+  ol{text-align:left;padding-left:22px;margin:12px 0 0}
+  ol li{margin-bottom:6px}
+
+  label{display:block;font-weight:700;font-size:.9rem;margin:0 0 6px}
+  input[type=text],input[type=number],select,textarea{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fffdfb;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  textarea{resize:vertical;min-height:84px;font-size:.95rem}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--t85);box-shadow:0 0 0 4px rgba(138,84,214,.15)}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .grid .wide{grid-column:span 3}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}.grid .wide{grid-column:auto}}
+
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 20px;background:#2a2335;color:#fff;font-weight:700;
+    box-shadow:0 6px 14px rgba(42,35,53,.2);transition:transform .12s,box-shadow .12s}
+  button:hover{transform:translateY(-1px)}
+  button.ghost{background:transparent;color:#2a2335;border:2px solid #2a2335;box-shadow:none}
+  button.tiny{padding:5px 10px;font-size:.85rem;border-radius:8px;box-shadow:none}
+  button.danger{background:transparent;color:var(--t60);border:2px solid #f3c6c8;box-shadow:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row.center{justify-content:center}
+
+  .q{border:1px solid var(--line);border-radius:18px;padding:18px 16px 14px;margin-bottom:16px;background:#fffdfb}
+  .qhead{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+  .qnum{flex:none;width:30px;height:30px;border-radius:50%;background:#2a2335;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+  .tier{margin-top:12px}
+  .tierhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px}
+  .chip{padding:3px 11px;border-radius:99px;color:#fff;font-weight:700;font-size:.8rem;white-space:nowrap}
+  .c10{background:var(--t10)}.c30{background:var(--t30)}.c60{background:var(--t60)}.c85{background:var(--t85)}.c100{background:linear-gradient(90deg,#f0b400,#e8890b)}
+  .count{font-size:.78rem;color:var(--muted)}
+  .qtools{display:flex;gap:6px;margin-left:auto}
+
+  .msgs{margin:14px 0 0}
+  .err{background:#fbe6e7;color:#a3363a;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:.9rem}
+  .warn{background:#fff4d6;color:#8a6200;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:.9rem}
+  .ok{background:#e4f5ec;color:#1d6b43;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:.9rem}
+  .linkbox{display:flex;gap:8px;margin:12px 0 8px}
+  .linkbox input{font-size:.85rem}
+  details summary{cursor:pointer;font-weight:700}
+  .hint{background:#f6f1fb;border-radius:12px;padding:10px 14px;font-size:.88rem;color:#5b5368;margin-bottom:12px}
+</style>
+</head>
+<body>
+<main>
+
+  <div class="card top">
+    <div class="logo"><span>✨</span></div>
+    <h1>Make your own Krillion</h1>
+    <p class="muted">A guessing game where the more niche the answer, the more points you earn. Build one about you and send your partner a link.</p>
+    <ol class="small">
+      <li>Give your game a name.</li>
+      <li>Keep or reword the questions, then add your own answers under each points level. Common answers go in the low levels, weird ones in the high levels.</li>
+      <li>Click <b>Create my game link</b> and send it. No account needed.</li>
+    </ol>
+    <p class="small" style="margin-top:14px"><a href="index.html">← Play Henrillion</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Your game</h2>
+    <div class="grid">
+      <div class="wide">
+        <label for="name">Game name</label>
+        <input type="text" id="name" maxlength="30" placeholder="e.g. Sophillion" autocomplete="off">
+        <p class="muted small" style="margin:6px 0 0">Tip: your name + "illion". The 100-point level becomes "One in <i>your name</i>".</p>
+      </div>
+      <div>
+        <label for="journey">Journey map</label>
+        <select id="journey">
+          <option value="fwd">Cambridge → Japan</option>
+          <option value="rev">Japan → Cambridge</option>
+          <option value="none">No journey</option>
+        </select>
+      </div>
+      <div>
+        <label for="time">Seconds per question</label>
+        <input type="number" id="time" min="15" max="300" step="5" value="60">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Questions &amp; answers</h2>
+    <div class="hint">
+      <b>How to fill in answers:</b> put one answer per line (or separate with commas). To accept other spellings or abbreviations, add them after a <b>|</b>, like <code>Maths|Math|Mathematics</code>.
+      Small typos are handled automatically with a "Did you mean…?" prompt. Aim for a good spread: lots of answers at the low levels, and <b>just one</b> in the 100 level.
+    </div>
+    <div class="row" style="margin-bottom:16px">
+      <button class="ghost tiny" id="loadHenry" type="button">Use Henry's questions</button>
+      <button class="ghost tiny" id="clearAll" type="button">Start from scratch</button>
+    </div>
+    <div id="questions"></div>
+    <button class="ghost" id="addQ" type="button">+ Add a question</button>
+  </div>
+
+  <div class="card">
+    <h2>Create your game</h2>
+    <button id="create" type="button">Create my game link</button>
+    <div class="msgs" id="msgs"></div>
+    <div id="result" style="display:none">
+      <div class="linkbox">
+        <input type="text" id="link" readonly>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <div class="row">
+        <a id="play" href="#" target="_blank" rel="noopener">▶ Try it out (opens in a new tab)</a>
+      </div>
+      <p class="muted small" style="margin-top:12px">Your whole game is stored inside this link, so nothing is saved on a server. If you change anything, create a new link. Anyone with the link can see the answers if they look at the page source, so don't put in anything private.</p>
+    </div>
+    <details style="margin-top:18px">
+      <summary>Edit a game I already made</summary>
+      <p class="muted small" style="margin-top:10px">Paste a link you created before and click Load to bring its questions and answers back here.</p>
+      <div class="linkbox"><input type="text" id="importLink" placeholder="Paste a game link…"><button id="importBtn" type="button" class="ghost">Load</button></div>
+      <div id="importMsg" class="small"></div>
+    </details>
+  </div>
+
+</main>
+
+<script>
+const TIERS=[
+  {pts:10,  label:"Too easy",   c:"c10",  hint:"The obvious answers"},
+  {pts:30,  label:"Schooler",   c:"c30",  hint:"Common, but not the first thing you'd say"},
+  {pts:60,  label:"Rare",       c:"c60",  hint:"Takes some knowing"},
+  {pts:85,  label:"Deep cut",   c:"c85",  hint:"Hard to guess"},
+  {pts:100, label:"One in …",   c:"c100", hint:"Just one: the most niche true answer"},
+];
+const HENRY_QS=[
+  "Name a subject I studied at school.",
+  "Name a sport I've played.",
+  "Name a food I'd happily eat every week.",
+  "Name a city I've been to.",
+  "Name a video game I've played.",
+  "Name something I am, or have been, scared of.",
+  "Name an artist I listen to.",
+];
+const KEY="krillion.draft.v1";
+const blankA=()=>({10:"",30:"",60:"",85:"",100:""});
+const newQ=t=>({t,a:blankA()});
+let state={name:"",journey:"fwd",time:60,qs:HENRY_QS.map(newQ)};
+
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.qs)&&s.qs.length) state=s; }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} };
+
+const $=id=>document.getElementById(id);
+function el(tag,attrs={},...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") e.className=v;
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()) e.append(kid instanceof Node?kid:document.createTextNode(kid));
+  return e;
+}
+const parseList=s=>s.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+const lastLabel=()=>"One in "+(state.name.trim()||"…");
+
+function render(){
+  const box=$("questions"); box.replaceChildren();
+  state.qs.forEach((q,i)=>{
+    const qin=el("input",{type:"text",placeholder:"Type your question…",maxlength:"120"});
+    qin.value=q.t;
+    qin.addEventListener("input",()=>{ q.t=qin.value; save(); });
+    const tools=el("div",{class:"qtools"},
+      el("button",{class:"ghost tiny",type:"button",title:"Move up",onclick:()=>{ if(i>0){ [state.qs[i-1],state.qs[i]]=[state.qs[i],state.qs[i-1]]; save(); render(); } }},"↑"),
+      el("button",{class:"ghost tiny",type:"button",title:"Move down",onclick:()=>{ if(i<state.qs.length-1){ [state.qs[i+1],state.qs[i]]=[state.qs[i],state.qs[i+1]]; save(); render(); } }},"↓"),
+      el("button",{class:"danger tiny",type:"button",title:"Delete question",onclick:()=>{ if(confirm("Delete this question?")){ state.qs.splice(i,1); save(); render(); } }},"✕"));
+    const card=el("div",{class:"q"},
+      el("div",{class:"qhead"},el("div",{class:"qnum"},String(i+1)),qin,tools));
+    TIERS.forEach(t=>{
+      const ta=el("textarea",{placeholder:t.hint});
+      ta.value=q.a[t.pts]||"";
+      const count=el("span",{class:"count"});
+      const upd=()=>{ const n=parseList(ta.value).length; count.textContent=n+" answer"+(n===1?"":"s"); };
+      ta.addEventListener("input",()=>{ q.a[t.pts]=ta.value; upd(); save(); });
+      upd();
+      const chip=el("span",{class:"chip "+t.c+(t.pts===100?" lbl100":"")},`${t.pts} · ${t.pts===100?lastLabel():t.label}`);
+      if(t.pts===100) ta.style.minHeight="48px";
+      card.append(el("div",{class:"tier"},
+        el("div",{class:"tierhead"},chip,count),ta));
+    });
+    box.append(card);
+  });
+  $("name").value=state.name; $("journey").value=state.journey; $("time").value=state.time;
+}
+
+$("name").addEventListener("input",e=>{
+  state.name=e.target.value; save();
+  document.querySelectorAll(".lbl100").forEach(c=>c.textContent="100 · "+lastLabel());
+});
+$("journey").addEventListener("change",e=>{ state.journey=e.target.value; save(); });
+$("time").addEventListener("input",e=>{ state.time=parseInt(e.target.value)||60; save(); });
+$("addQ").addEventListener("click",()=>{
+  if(state.qs.length>=15){ alert("That's the maximum of 15 questions."); return; }
+  state.qs.push(newQ("")); save(); render();
+  const qs=document.querySelectorAll(".q"); qs[qs.length-1].querySelector("input").focus();
+});
+$("loadHenry").addEventListener("click",()=>{
+  if(confirm("Replace your questions with Henry's? (Your answers will be cleared.)")){ state.qs=HENRY_QS.map(newQ); save(); render(); }
+});
+$("clearAll").addEventListener("click",()=>{
+  if(confirm("Clear all questions and answers?")){ state.qs=[newQ("")]; save(); render(); }
+});
+
+/* ---------- build + validate ---------- */
+function buildConfig(){
+  return {
+    name:state.name.trim(),
+    journey:state.journey,
+    time:Math.min(Math.max(parseInt(state.time)||60,15),300),
+    qs:state.qs.map(q=>({
+      t:q.t.trim(),
+      a:Object.fromEntries(TIERS.map(t=>[t.pts,parseList(q.a[t.pts]||"")]).filter(([,l])=>l.length)),
+    })),
+  };
+}
+const normKey=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g,"").replace(/\b(the|a|an)\b/g," ").replace(/\s+/g," ").trim();
+function validate(cfg){
+  const errors=[], warns=[];
+  if(!cfg.name) errors.push("Give your game a name.");
+  if(!cfg.qs.length) errors.push("Add at least one question.");
+  cfg.qs.forEach((q,i)=>{
+    const n=i+1, total=Object.values(q.a).reduce((s,l)=>s+l.length,0);
+    if(!q.t) errors.push(`Question ${n} has no text.`);
+    if(!total) errors.push(`Question ${n} has no answers yet.`);
+    const top=(q.a[100]||[]).length;
+    if(total && top===0) warns.push(`Question ${n} has no 100-point answer, so nobody can score full marks on it.`);
+    if(top>1) warns.push(`Question ${n} has ${top} answers at 100. The idea is that only one is worth 100.`);
+    const seen={};
+    for(const [pts,list] of Object.entries(q.a)) for(const raw of list) for(const nm of raw.split("|")){
+      const k=normKey(nm); if(!k) continue;
+      if(seen[k]!==undefined && seen[k]!==pts) warns.push(`Question ${n}: "${nm.trim()}" appears in more than one level (${seen[k]} and ${pts}). The lower level will be used.`);
+      else seen[k]=pts;
+    }
+  });
+  return {errors,warns};
+}
+
+/* ---------- encode / decode (the whole game lives in the link) ---------- */
+const b64=u8=>{ let s=""; for(let i=0;i<u8.length;i+=8192) s+=String.fromCharCode(...u8.subarray(i,i+8192)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const unb64=s=>{ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
+async function encodeConfig(cfg){
+  const bytes=new TextEncoder().encode(JSON.stringify(cfg));
+  if(window.CompressionStream){
+    const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return "z"+b64(new Uint8Array(await new Response(stream).arrayBuffer()));
+  }
+  return "j"+b64(bytes);
+}
+async function decodeConfig(p){
+  let bytes=unb64(p.slice(1));
+  if(p[0]==="z"){
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const gameBase=()=>{ try{ return new URL("index.html",location.href).href.split("#")[0]; }catch(e){ return "index.html"; } };
+
+$("create").addEventListener("click",async()=>{
+  const cfg=buildConfig(), {errors,warns}=validate(cfg), msgs=$("msgs");
+  msgs.replaceChildren(
+    ...errors.map(t=>el("div",{class:"err"},t)),
+    ...warns.map(t=>el("div",{class:"warn"},"Heads up: "+t)));
+  if(errors.length){ $("result").style.display="none"; return; }
+  const url=gameBase()+"#g="+await encodeConfig(cfg);
+  $("link").value=url; $("play").href=url; $("result").style.display="block";
+  msgs.append(el("div",{class:"ok"},"Your game is ready! Copy the link below and send it over."));
+  if(url.length>6000) msgs.append(el("div",{class:"warn"},"This link is quite long. Some apps may cut it off, so check it works after sending."));
+});
+$("copy").addEventListener("click",async()=>{
+  const inp=$("link");
+  try{ await navigator.clipboard.writeText(inp.value); }catch(e){ inp.select(); document.execCommand("copy"); }
+  $("copy").textContent="Copied!"; setTimeout(()=>$("copy").textContent="Copy",1500);
+});
+
+/* ---------- edit an existing game ---------- */
+$("importBtn").addEventListener("click",async()=>{
+  const msg=$("importMsg"), m=$("importLink").value.match(/g=([A-Za-z0-9_-]+)/);
+  try{
+    if(!m) throw new Error();
+    const c=await decodeConfig(m[1]);
+    if(!Array.isArray(c.qs)||!c.qs.length) throw new Error();
+    const toText=l=>(l||[]).join("\n");
+    state={ name:c.name||"", journey:c.journey||"fwd", time:c.time||60,
+      qs:c.qs.map(q=>({t:q.t||"",a:{10:toText(q.a?.[10]),30:toText(q.a?.[30]),60:toText(q.a?.[60]),85:toText(q.a?.[85]),100:toText(q.a?.[100])}})) };
+    save(); render();
+    msg.textContent="Loaded! Scroll up to edit."; msg.style.color="#1d6b43";
+  }catch(e){ msg.textContent="That doesn't look like a game link."; msg.style.color="#a3363a"; }
+});
+
+render();
+</script>
+</body>
+</html>
